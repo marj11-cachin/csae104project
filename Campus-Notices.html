@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Casilagan Elementary School</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <button id="themeToggle" class="theme">Dark</button>
+
+  <!-- SPLASH -->
+  <section id="splash" class="screen">
+    <img class="splash-logo" src="logo.jpeg" alt="Casilagan Elementary School logo" width="200" height="200">
+    <h1 class="logo">Casilagan Elementary School</h1>
+    <div class="loader"></div>
+  </section>
+
+  <!-- COMMUNITY BOARD -->
+  <section id="board" class="hidden">
+    <header class="board-header">
+      <div class="brand">
+        <img src="logo.jpeg" alt="logo" width="44" height="44">
+        <h1>Community Board</h1>
+      </div>
+      <nav>
+        <ul>
+          <li><a href="#">Home</a></li>
+          <li><a href="#">Notices</a></li>
+          <li><a href="#">Events</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </nav>
+      <div class="auth">
+        <div id="guestLinks" class="auth-group">
+          <button id="openLogin" type="button" class="btn-ghost">Log in</button>
+          <button id="openRegister" type="button">Create account</button>
+        </div>
+        <div id="userArea" class="auth-group hidden">
+          <span id="welcomeText" class="chip"></span>
+          <button id="logout" type="button" class="btn-ghost">Log out</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="hero">
+      <h2>Welcome to Casilagan Elementary School</h2>
+      <p>News, events and reminders for every learner, parent and teacher.</p>
+    </div>
+
+    <main>
+      <h2 class="section-title">Latest notices</h2>
+
+      <div class="search">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input id="searchInput" type="search" placeholder="Search notices..." aria-label="Search notices" autocomplete="off">
+        <span id="searchCount" class="search-count" aria-live="polite"></span>
+      </div>
+
+      <div class="notices">
+        <article class="notice"><span class="icon">📚</span><h3>Notice 1</h3><p>Short description of the first notice.</p></article>
+        <article class="notice"><span class="icon">🎨</span><h3>Notice 2</h3><p>Short description of the second notice.</p></article>
+        <article class="notice"><span class="icon">⚽</span><h3>Notice 3</h3><p>Short description of the third notice.</p></article>
+        <article class="notice"><span class="icon">🔬</span><h3>Notice 4</h3><p>Short description of the fourth notice.</p></article>
+        <article class="notice"><span class="icon">🎵</span><h3>Notice 5</h3><p>Short description of the fifth notice.</p></article>
+        <article class="notice"><span class="icon">🏆</span><h3>Notice 6</h3><p>Short description of the sixth notice.</p></article>
+      </div>
+      <p id="noResults" class="no-results hidden">No notices match your search. Try a different word.</p>
+    </main>
+
+    <aside>
+      <h2>Quick links</h2>
+      <ul>
+        <li><a href="#">📅 Schedule</a></li>
+        <li><a href="#">📒 Directory</a></li>
+      </ul>
+    </aside>
+
+    <footer>
+      <p>&copy; 2026 Community Board &middot; Casilagan Elementary School</p>
+    </footer>
+  </section>
+
+  <!-- REGISTER -->
+  <section id="register" class="screen hidden">
+    <form id="regForm" class="card">
+      <header class="logo-wrap">
+        <img src="logo.jpeg" alt="logo" width="200" height="200">
+      </header>
+      <h2>Create account</h2>
+      <input name="name" placeholder="Name" required>
+      <input name="email" type="email" placeholder="Email" required>
+      <input name="password" type="password" placeholder="Password (8+ characters)" required>
+      <input name="confirm" type="password" placeholder="Confirm password" required>
+      <button>Register</button>
+      <p id="regMsg" class="message"></p>
+      <a href="#" id="toLogin">I have an account</a>
+      <a href="#" class="toBoard">← Back to board</a>
+    </form>
+  </section>
+
+  <!-- LOGIN -->
+  <section id="login" class="screen hidden">
+    <form id="logForm" class="card">
+      <header class="logo-wrap">
+        <img src="logo.jpeg" alt="logo" width="200" height="200">
+      </header>
+      <h2>Log in</h2>
+      <input name="email" type="email" placeholder="Email" required>
+      <input name="password" type="password" placeholder="Password" required>
+      <button>Log in</button>
+      <p id="logMsg" class="message"></p>
+      <a href="#" id="toRegister">Create an account</a>
+      <a href="#" class="toBoard">← Back to board</a>
+    </form>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>
