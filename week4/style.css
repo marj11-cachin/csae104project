@@ -34,6 +34,21 @@ body {
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
+
+.logo-wrap {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.logo-wrap img {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  height: auto;
+}
+
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
@@ -61,5 +76,3 @@ button {
 a { color: var(--text); }
 
 .theme { position: fixed; top: 1rem; right: 1rem; }
-
-
