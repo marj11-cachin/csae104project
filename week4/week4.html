@@ -4,17 +4,25 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Casilagan Elementary School</title>
+
+  <!-- Start downloading the logo immediately -->
+  <link rel="preload" as="image" href="logo.jpeg">
+
+  <!-- Fonts load in the background so they never block the page (system fonts show first) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'"
+        href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Nunito:wght@400;700&display=swap">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Nunito:wght@400;700&display=swap"></noscript>
+
+  <link rel="stylesheet" href="style1.css">
 </head>
 <body>
-  <button id="themeToggle" class="theme">Dark</button>
+  <button id="themeToggle" class="theme" type="button">Dark</button>
 
   <!-- SPLASH -->
   <section id="splash" class="screen">
-    <img class="splash-logo" src="logo.jpeg" alt="Casilagan Elementary School logo" width="200" height="200">
+    <img class="splash-logo" src="logo.jpeg" alt="Casilagan Elementary School logo" width="200" height="200" fetchpriority="high" decoding="async">
     <h1 class="logo">Casilagan Elementary School</h1>
     <div class="loader"></div>
   </section>
@@ -35,9 +43,12 @@
         </ul>
       </nav>
       <div class="auth">
-        <div id="guestLinks" class="auth-group">
-          <button id="openLogin" type="button" class="btn-ghost">Log in</button>
-          <button id="openRegister" type="button">Create account</button>
+        <div id="guestLinks" class="auth-group menu-wrap">
+          <button id="accountBtn" type="button" class="btn-ghost" aria-haspopup="true" aria-expanded="false">👤 Account ▾</button>
+          <div id="accountMenu" class="menu hidden" role="menu">
+            <button id="openLogin" type="button" class="btn-ghost" role="menuitem">Log in</button>
+            <button id="openRegister" type="button" role="menuitem">Create account</button>
+          </div>
         </div>
         <div id="userArea" class="auth-group hidden">
           <span id="welcomeText" class="chip"></span>
@@ -118,6 +129,6 @@
     </form>
   </section>
 
-  <script src="app.js"></script>
+  <script src="app1.js"></script>
 </body>
 </html>

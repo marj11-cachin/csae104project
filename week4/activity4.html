@@ -4,13 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MyApp</title>
+  <link rel="preload" as="image" href="logo.jpeg">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <button id="themeToggle" class="theme">Dark</button>
+  <button id="themeToggle" class="theme" type="button">Dark</button>
 
   <section id="splash" class="screen">
-    <header><img src="logo.jpeg" alt="logo" width="200" height="200"></header>
+    <header><img src="logo.jpeg" alt="logo" width="200" height="200" fetchpriority="high"></header>
     <h1 class="logo">Casilagan Elementary School</h1>
     <div class="loader"></div>
   </section>
@@ -37,8 +38,8 @@
         <img src="logo.jpeg" alt="logo" width="200" height="200">
       </header>
       <h2>Log in</h2>
-      <input name="email" type="email" placeholder="Email">
-      <input name="password" type="password" placeholder="Password">
+      <input name="email" type="email" placeholder="Email" required>
+      <input name="password" type="password" placeholder="Password" required>
       <button>Log in</button>
       <p id="logMsg" class="message"></p>
       <a href="#" id="toRegister">Create an account</a>
@@ -47,7 +48,7 @@
 
   <section id="welcome" class="screen hidden">
     <h2 id="welcomeText"></h2>
-    <button id="logout">Log out</button>
+    <button id="logout" type="button">Log out</button>
   </section>
 
   <script src="app.js"></script>

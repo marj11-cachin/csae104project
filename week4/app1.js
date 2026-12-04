@@ -15,26 +15,49 @@ function show(id) {
 
 function renderAuthBar() {
   const user = getSession();
-  $('authLinks').classList.toggle('hidden', !!user);
-  $('userBar').classList.toggle('hidden', !user);
+  $('guestLinks').classList.toggle('hidden', !!user);
+  $('userArea').classList.toggle('hidden', !user);
   $('welcomeText').textContent = user ? `Welcome, ${user.name}` : '';
 }
 
-/* ---------- Splash -> Board ---------- */
+/* ---------- Splash -> Board ----------
+   Leave the splash as soon as the page has loaded, but never before
+   SPLASH_MS has passed since the page started (so it doesn't flash). */
+const SPLASH_MS = 600;
 window.addEventListener('load', () => {
   setTimeout(() => {
     renderAuthBar();
     show('board');
-  }, 2000);
+  }, Math.max(0, SPLASH_MS - performance.now()));
 });
 
+/* ---------- Account menu (hides Log in / Create account) ---------- */
+function closeMenu() {
+  $('accountMenu').classList.add('hidden');
+  $('accountBtn').setAttribute('aria-expanded', 'false');
+}
+$('accountBtn').onclick = (e) => {
+  e.stopPropagation();
+  const open = $('accountMenu').classList.toggle('hidden') === false;
+  $('accountBtn').setAttribute('aria-expanded', String(open));
+};
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('#accountMenu')) closeMenu();
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
+
 /* ---------- Navigation between screens ---------- */
-$('navLogin').onclick    = () => show('login');
-$('navRegister').onclick = () => show('register');
-$('toLogin').onclick     = (e) => { e.preventDefault(); show('login'); };
-$('toRegister').onclick  = (e) => { e.preventDefault(); show('register'); };
-$('regBack').onclick     = (e) => { e.preventDefault(); show('board'); };
-$('logBack').onclick     = (e) => { e.preventDefault(); show('board'); };
+$('openLogin').onclick    = () => { closeMenu(); show('login'); };
+$('openRegister').onclick = () => { closeMenu(); show('register'); };
+$('toLogin').onclick      = () => show('login');
+$('toRegister').onclick   = () => show('register');
+document.querySelectorAll('.toBoard').forEach((a) => {
+  a.onclick = () => show('board');
+});
+// Stop every href="#" link from jumping the page
+document.addEventListener('click', (e) => {
+  if (e.target.closest('a[href="#"]')) e.preventDefault();
+});
 
 /* ---------- Register ---------- */
 $('regForm').addEventListener('submit', (e) => {
@@ -45,6 +68,7 @@ $('regForm').addEventListener('submit', (e) => {
   const password = f.get('password');
   const msg = $('regMsg');
 
+  if (password.length < 8) { msg.textContent = 'Password too short (8+ characters).'; return; }
   if (password !== f.get('confirm')) { msg.textContent = 'Passwords do not match.'; return; }
   const users = getUsers();
   if (users.some((u) => u.email === email)) { msg.textContent = 'That email is already registered.'; return; }
@@ -88,23 +112,24 @@ function setTheme(t) {
   toggle.textContent = t === 'dark' ? 'Light' : 'Dark';
   localStorage.setItem('theme', t);
 }
-setTheme(localStorage.getItem('theme') || 'light');
+const systemDark = matchMedia('(prefers-color-scheme: dark)').matches;
+setTheme(localStorage.getItem('theme') || (systemDark ? 'dark' : 'light'));
 toggle.onclick = () => setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
 
-/* SEARCH */
-const searchInput = document.querySelector("#searchInput");
-const searchCount = document.querySelector("#searchCount");
-const noResults = document.querySelector("#noResults");
-const notices = document.querySelectorAll(".notice");
+/* ---------- Search ---------- */
+const searchInput = $('searchInput');
+const searchCount = $('searchCount');
+const noResults = $('noResults');
+const notices = document.querySelectorAll('.notice');
 
-searchInput.addEventListener("input", () => {
+searchInput.addEventListener('input', () => {
   const q = searchInput.value.trim().toLowerCase();
   let shown = 0;
   notices.forEach((n) => {
     const match = n.textContent.toLowerCase().includes(q);
-    n.classList.toggle("hidden", !match);
+    n.classList.toggle('hidden', !match);
     if (match) shown++;
   });
-  noResults.classList.toggle("hidden", shown > 0);
-  searchCount.textContent = q ? `${shown} of ${notices.length}` : "";
+  noResults.classList.toggle('hidden', shown > 0);
+  searchCount.textContent = q ? `${shown} of ${notices.length}` : '';
 });
