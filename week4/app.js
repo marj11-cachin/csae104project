@@ -1,93 +1,137 @@
-const getUsers = () => {
-  try {
-    return JSON.parse(localStorage.getItem("users")) ?? [];
-  } catch {
-    return [];
-  }
+const $ = (id) => document.getElementById(id);
+const screens = ['splash', 'board', 'register', 'login'];
+
+const USERS_KEY = 'users';
+const SESSION_KEY = 'session';
+
+const getUsers = () => { try { return JSON.parse(localStorage.getItem(USERS_KEY)) || []; } catch { return []; } };
+const saveUsers = (u) => localStorage.setItem(USERS_KEY, JSON.stringify(u));
+const getSession = () => { try { return JSON.parse(localStorage.getItem(SESSION_KEY)); } catch { return null; } };
+
+function show(id) {
+  screens.forEach((s) => $(s).classList.toggle('hidden', s !== id));
+  window.scrollTo(0, 0);
+}
+
+function renderAuthBar() {
+  const user = getSession();
+  $('guestLinks').classList.toggle('hidden', !!user);
+  $('userArea').classList.toggle('hidden', !user);
+  $('welcomeText').textContent = user ? `Welcome, ${user.name}` : '';
+}
+
+/* ---------- Splash -> Board ----------
+   The splash stays on screen for SPLASH_MS milliseconds (counted from when
+   the page started), then the board appears.
+   Change this number to make the loading page shorter or longer:
+   3000 = 3 seconds, 4000 = 4 seconds, 6000 = 6 seconds. */
+const SPLASH_MS = 4000;
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    renderAuthBar();
+    show('board');
+  }, Math.max(0, SPLASH_MS - performance.now()));
+});
+
+/* ---------- Account menu (hides Log in / Create account) ---------- */
+function closeMenu() {
+  $('accountMenu').classList.add('hidden');
+  $('accountBtn').setAttribute('aria-expanded', 'false');
+}
+$('accountBtn').onclick = (e) => {
+  e.stopPropagation();
+  const open = $('accountMenu').classList.toggle('hidden') === false;
+  $('accountBtn').setAttribute('aria-expanded', String(open));
+};
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('#accountMenu')) closeMenu();
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
+
+/* ---------- Navigation between screens ---------- */
+$('openLogin').onclick    = () => { closeMenu(); show('login'); };
+$('openRegister').onclick = () => { closeMenu(); show('register'); };
+$('toLogin').onclick      = () => show('login');
+$('toRegister').onclick   = () => show('register');
+document.querySelectorAll('.toBoard').forEach((a) => {
+  a.onclick = () => show('board');
+});
+// Stop every href="#" link from jumping the page
+document.addEventListener('click', (e) => {
+  if (e.target.closest('a[href="#"]')) e.preventDefault();
+});
+
+/* ---------- Register ---------- */
+$('regForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const name = f.get('name').trim();
+  const email = f.get('email').trim().toLowerCase();
+  const password = f.get('password');
+  const msg = $('regMsg');
+
+  if (password.length < 8) { msg.textContent = 'Password too short (8+ characters).'; return; }
+  if (password !== f.get('confirm')) { msg.textContent = 'Passwords do not match.'; return; }
+  const users = getUsers();
+  if (users.some((u) => u.email === email)) { msg.textContent = 'That email is already registered.'; return; }
+
+  users.push({ name, email, password });
+  saveUsers(users);
+  e.target.reset();
+  msg.textContent = '';
+  $('logMsg').textContent = 'Account created. Please log in.';
+  show('login');
+});
+
+/* ---------- Login ---------- */
+$('logForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const email = f.get('email').trim().toLowerCase();
+  const user = getUsers().find((u) => u.email === email && u.password === f.get('password'));
+
+  if (!user) { $('logMsg').textContent = 'Wrong email or password.'; return; }
+
+  localStorage.setItem(SESSION_KEY, JSON.stringify({ name: user.name, email: user.email }));
+  e.target.reset();
+  $('logMsg').textContent = '';
+  renderAuthBar();
+  show('board');
+});
+
+/* ---------- Logout ---------- */
+$('logout').onclick = () => {
+  localStorage.removeItem(SESSION_KEY);
+  renderAuthBar();
+  show('board');
 };
 
-const screens = document.querySelectorAll(".screen");
-const regForm = document.querySelector("#regForm");
-const regMsg = document.querySelector("#regMsg");
-const logForm = document.querySelector("#logForm");
-const logMsg = document.querySelector("#logMsg");
-const hello = document.querySelector("#welcomeText");
-
-const show = (id) => {
-  screens.forEach((s) => {
-    s.classList.toggle("hidden", s.id !== id);
-  });
-  regMsg.textContent = "";
-  logMsg.textContent = "";
-};
-
-// Splash: leave as soon as the page (and logo) has loaded,
-// but never before SPLASH_MS has passed since the page started.
-const SPLASH_MS = 800;
-window.addEventListener("load", () => {
-  setTimeout(() => show("register"), Math.max(0, SPLASH_MS - performance.now()));
-});
-
-document.addEventListener("click", (e) => {
-  const id = e.target.id;
-  if (id === "toLogin" || id === "toRegister") e.preventDefault();
-  if (id === "toLogin") show("login");
-  if (id === "toRegister") show("register");
-  if (id === "logout") show("login");
-});
-
-regForm.addEventListener("submit", (e) => {
-  e.preventDefault();
-  const f = regForm.elements;
-  try {
-    const email = f.email.value.trim().toLowerCase();
-    if (f.password.value.length < 8)
-      throw new Error("Password too short");
-    if (f.password.value !== f.confirm.value)
-      throw new Error("Passwords do not match");
-    if (getUsers().some((u) => u.email === email))
-      throw new Error("Email already used");
-
-    const users = [...getUsers(), {
-      name: f.name.value.trim(),
-      email,
-      password: f.password.value,
-    }];
-    localStorage.setItem("users", JSON.stringify(users));
-    regForm.reset();
-    show("login");
-  } catch (error) {
-    regMsg.textContent = error.message;
-  }
-});
-
-logForm.addEventListener("submit", (e) => {
-  e.preventDefault();
-  const f = logForm.elements;
-  const mail = f.email.value.trim().toLowerCase();
-  const user = getUsers().find((u) => u.email === mail);
-  if (user?.password === f.password.value) {
-    hello.textContent = `Welcome, ${user.name}!`;
-    logForm.reset();
-    show("welcome");
-  } else {
-    logMsg.textContent = "Wrong email or password";
-  }
-});
-
+/* ---------- Theme toggle ---------- */
 const root = document.documentElement;
-const toggle = document.querySelector("#themeToggle");
+const toggle = $('themeToggle');
+function setTheme(t) {
+  root.setAttribute('data-theme', t);
+  toggle.textContent = t === 'dark' ? 'Light' : 'Dark';
+  localStorage.setItem('theme', t);
+}
+const systemDark = matchMedia('(prefers-color-scheme: dark)').matches;
+setTheme(localStorage.getItem('theme') || (systemDark ? 'dark' : 'light'));
+toggle.onclick = () => setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
 
-const setTheme = (name) => {
-  const dark = name === "dark";
-  root.dataset.theme = name;
-  toggle.textContent = dark ? "Light" : "Dark";
-  localStorage.setItem("theme", name);
-};
-const systemDark = matchMedia("(prefers-color-scheme: dark)").matches;
-const saved = localStorage.getItem("theme");
-setTheme(saved ?? (systemDark ? "dark" : "light"));
+/* ---------- Search ---------- */
+const searchInput = $('searchInput');
+const searchCount = $('searchCount');
+const noResults = $('noResults');
+const notices = document.querySelectorAll('.notice');
 
-toggle.addEventListener("click", () => {
-  setTheme(root.dataset.theme === "dark" ? "light" : "dark");
+searchInput.addEventListener('input', () => {
+  const q = searchInput.value.trim().toLowerCase();
+  let shown = 0;
+  notices.forEach((n) => {
+    const match = n.textContent.toLowerCase().includes(q);
+    n.classList.toggle('hidden', !match);
+    if (match) shown++;
+  });
+  noResults.classList.toggle('hidden', shown > 0);
+  searchCount.textContent = q ? `${shown} of ${notices.length}` : '';
 });
