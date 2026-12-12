@@ -10,7 +10,6 @@ function writeNotices(notices) {
 
 const [command, title, message] = process.argv.slice(2);
 
-
 if (command === "list") {
   readNotices().forEach((n) => console.log(`${n.id}. ${n.title}: ${n.message}`));
 } else if (command === "add") {
