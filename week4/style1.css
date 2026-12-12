@@ -1,24 +1,26 @@
 /* Casilagan Elementary School - style1.css
    Institutional look. Colours come from the school seal:
-   royal blue, navy, laurel green, sunrise yellow. */
+   sky blue, deep blue, sunburst orange and yellow, laurel green. */
 
 :root {
-  --blue: #1565d8;
-  --blue-deep: #0d3b8e;
-  --navy: #0b2a5b;
-  --green: #2e8b2e;
-  --yellow: #f5d90a;
+  --blue: #0e5ccc;
+  --blue-deep: #0a3a9a;
+  --navy: #08266b;
+  --sky: #16b7ee;
+  --orange: #f59a00;
+  --yellow: #ffe600;
+  --green: #2fa02f;
 
-  --bg: #f3f6fb;
+  --bg: #eaf8fc;
   --surface: #ffffff;
-  --heading: #0b2a5b;
-  --text: #25324d;
-  --muted: #64748b;
-  --line: #dbe3f0;
-  --tint: #e8f0fc;
+  --heading: #08266b;
+  --text: #1f3354;
+  --muted: #5b6f85;
+  --line: #cbe6f0;
+  --tint: #dcf3fb;
 
   --radius: 8px;
-  --shadow: 0 1px 2px rgba(11, 42, 91, .06), 0 4px 14px rgba(11, 42, 91, .06);
+  --shadow: 0 1px 2px rgba(8, 38, 107, .06), 0 4px 14px rgba(8, 38, 107, .07);
   --font-head: "Source Serif 4", Georgia, "Times New Roman", serif;
   --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
 }
@@ -30,7 +32,7 @@
   --text: #dbe5fb;
   --muted: #9db0d6;
   --line: #1d3871;
-  --tint: #14306a;
+  --tint: #123a6e;
   --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 4px 14px rgba(0, 0, 0, .3);
 }
 
@@ -46,8 +48,8 @@ body {
   background-color: var(--bg);
   /* very faint circles echo the scalloped edge of the seal */
   background-image:
-    radial-gradient(circle at 6% 30%, rgba(21, 101, 216, .06) 0 140px, transparent 141px),
-    radial-gradient(circle at 96% 70%, rgba(46, 139, 46, .05) 0 160px, transparent 161px);
+    radial-gradient(circle at 6% 30%, rgba(22, 183, 238, .12) 0 150px, transparent 151px),
+    radial-gradient(circle at 96% 70%, rgba(245, 154, 0, .08) 0 170px, transparent 171px);
   background-attachment: fixed;
   transition: background-color .3s, color .3s;
 }
@@ -103,8 +105,8 @@ a:hover { text-decoration: underline; }
 #splash {
   color: #fff;
   background:
-    repeating-conic-gradient(from 0deg at 50% 38%, rgba(245, 217, 10, .08) 0deg 7deg, transparent 7deg 18deg),
-    radial-gradient(circle at 50% 38%, var(--blue) 0%, var(--blue-deep) 55%, var(--navy) 100%);
+    repeating-conic-gradient(from 0deg at 50% 38%, rgba(255, 190, 0, .16) 0deg 7deg, transparent 7deg 18deg),
+    radial-gradient(circle at 50% 38%, var(--sky) 0%, var(--blue) 45%, var(--navy) 100%);
 }
 .splash-logo {
   width: 190px;
@@ -122,7 +124,7 @@ a:hover { text-decoration: underline; }
   letter-spacing: .3px;
   animation: fadeIn 1.4s ease-out .4s both;
 }
-/* progress bar fills over 4s, matching SPLASH_MS in app1.js */
+/* progress bar fills over 4s, matching SPLASH_MS in app1.js (6000 = 6s) */
 .loader {
   position: relative;
   width: min(240px, 70vw);
@@ -139,7 +141,7 @@ a:hover { text-decoration: underline; }
   inset: 0;
   width: 0;
   background: var(--yellow);
-  animation: fill 4s cubic-bezier(.4, 0, .2, 1) forwards;
+  animation: fill 6s cubic-bezier(.4, 0, .2, 1) forwards;
 }
 @keyframes fill { to { width: 100%; } }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
@@ -251,9 +253,9 @@ button:hover { background: var(--blue-deep); }
   overflow: hidden;
   color: #fff;
   background:
-    repeating-conic-gradient(from 0deg at 82% 50%, rgba(245, 217, 10, .07) 0deg 6deg, transparent 6deg 16deg),
-    linear-gradient(110deg, var(--navy) 0%, var(--blue-deep) 55%, var(--blue) 100%);
-  border-bottom: 5px solid var(--green);
+    repeating-conic-gradient(from 0deg at 82% 50%, rgba(255, 190, 0, .15) 0deg 6deg, transparent 6deg 16deg),
+    linear-gradient(110deg, var(--navy) 0%, var(--blue-deep) 45%, var(--blue) 75%, var(--sky) 100%);
+  border-bottom: 5px solid var(--orange);
 }
 .hero-inner {
   max-width: 1120px;
@@ -303,7 +305,7 @@ button:hover { background: var(--blue-deep); }
   color: var(--muted);
   transition: border-color .2s, box-shadow .2s;
 }
-.search:focus-within { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(21, 101, 216, .15); }
+.search:focus-within { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(14, 92, 204, .15); }
 .search input {
   flex: 1;
   min-width: 0;
@@ -400,8 +402,8 @@ aside a:hover { background: var(--tint); color: var(--blue); text-decoration: no
 /* ---------- Login / Register ---------- */
 #register, #login {
   background:
-    repeating-conic-gradient(from 0deg at 50% 22%, rgba(245, 217, 10, .07) 0deg 7deg, transparent 7deg 18deg),
-    linear-gradient(160deg, var(--blue) 0%, var(--blue-deep) 60%, var(--navy) 100%);
+    repeating-conic-gradient(from 0deg at 50% 22%, rgba(255, 190, 0, .13) 0deg 7deg, transparent 7deg 18deg),
+    linear-gradient(160deg, var(--sky) 0%, var(--blue) 45%, var(--navy) 100%);
 }
 .card {
   width: 100%;
@@ -431,7 +433,7 @@ aside a:hover { background: var(--tint); color: var(--blue); text-decoration: no
   transition: border-color .2s, box-shadow .2s;
 }
 .card input::placeholder { color: var(--muted); }
-.card input:focus { outline: 0; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(21, 101, 216, .18); }
+.card input:focus { outline: 0; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(14, 92, 204, .18); }
 .card button { width: 100%; padding: 12px; font-size: 1rem; }
 .card a { text-align: center; font-weight: 600; font-size: .95rem; }
 

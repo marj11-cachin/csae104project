@@ -21,9 +21,12 @@ function renderAuthBar() {
 }
 
 /* ---------- Splash -> Board ----------
-   Leave the splash as soon as the page has loaded, but never before
-   SPLASH_MS has passed since the page started (so it doesn't flash). */
-const SPLASH_MS = 600;
+   The splash stays on screen for SPLASH_MS milliseconds (counted from when
+   the page started), then the board appears.
+   Change this number to make the loading page shorter or longer:
+   4000 = 4 seconds, 6000 = 6 seconds, 8000 = 8 seconds.
+   If you change it, also change the 6s in the "fill" animation in style1.css. */
+const SPLASH_MS = 6000;
 window.addEventListener('load', () => {
   setTimeout(() => {
     renderAuthBar();
