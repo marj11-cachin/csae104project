@@ -7,50 +7,106 @@
     <link rel="stylesheet" href="styles.css">
   </head>
   <body>
-    <h1>Campus Notices</h1>
+    <header>
+      <h1>Campus Notices</h1>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="#notices">Notices</a></li>
+          <li><a href="#deadlines">Deadlines</a></li>
+          <li><a href="#post">Post a notice</a></li>
+        </ul>
+      </nav>
+    </header>
 
-<form action="/search" method="get">
-  <label for="q">Search notices</label>
-  <input id="q" name="q" type="search" required>
-  <select name="category">
-    <option value="academic">Academic</option>
-    <option value="events">Events</option>
-  </select>
-  <button type="submit">Search</button>
-</form>
+    <main>
+      <section id="notices">
+        <h2>Latest notices</h2>
 
-    <h2>Library hours extended</h2>
-<img src="images/library.jpg" alt="Students studying at long tables in the library" width="600" height="400">
-<p>See the <a href="notices/library.html">full library notice</a> or visit
-   <a href="https://www.dmmmsu.edu.ph" target="_blank" rel="noopener">the university website</a>.</p>
+        <article class="notice">
+          <h3>Library hours extended</h3>
+          <p><time datetime="2026-10-12">12 October 2026</time> &middot; <span class="tag">Academic</span></p>
+          <p>The library stays open until 9 PM during midterm week.</p>
+        </article>
 
-   <ul>
-  <li>Bring your student ID</li>
-  <li>Arrive 15 minutes early</li>
-</ul>
+        <article class="notice">
+          <h3>Foundation Day program</h3>
+          <p><time datetime="2026-10-15">15 October 2026</time> &middot; <span class="tag">Event</span></p>
+          <p>The program starts at 8 AM at the university gym. Wear your college shirt.</p>
+        </article>
 
-<table>
-  <caption>Enrolment schedule</caption>
-  <thead>
-    <tr><th scope="col">Year level</th><th scope="col">Date</th></tr>
-  </thead>
-  <tbody>
-    <tr><td>1st year</td><td>12 January</td></tr>
-    <tr><td>2nd year</td><td>13 January</td></tr>
-  </tbody>
-</table>
+        <article class="notice">
+          <h3>Enrollment reminder</h3>
+          <p><time datetime="2026-10-18">18 October 2026</time> &middot; <span class="tag">General</span></p>
+          <p>The last day to add or drop subjects is Friday. Submit your forms to the registrar.</p>
+        </article>
+      </section>
 
-<article class="notice">
-  <h2>Library hours extended</h2>
-  <p>The library stays open until 9 PM during midterm week.</p>
-</article>
+      <section id="deadlines">
+        <h2>Upcoming deadlines</h2>
 
-<div class="notice">
-  <h3>Enrolment opens</h3>
-  <img src="enrol.png">
-  <p>Click <a href="enrol.html">here</a> to read more.
-  <b>Posted by</b> Registrar
-  <input type="text" placeholder="Your email">
-</div>
+        <h3>Categories</h3>
+        <ul>
+          <li>Academic</li>
+          <li>Event</li>
+          <li>General</li>
+        </ul>
+
+        <table>
+          <caption>Deadlines this month</caption>
+          <thead>
+            <tr>
+              <th scope="col">Activity</th>
+              <th scope="col">Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Enrolment ends</td><td>20 January</td></tr>
+            <tr><td>Programming contest registration</td><td>25 January</td></tr>
+            <tr><td>Midterm clearance submission</td><td>30 January</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="post">
+        <h2>Post a notice</h2>
+
+        <form action="/notices" method="post">
+          <p>
+            <label for="title">Title</label><br>
+            <input id="title" name="title" type="text" required>
+          </p>
+
+          <p>
+            <label for="category">Category</label><br>
+            <select id="category" name="category">
+              <option value="academic">Academic</option>
+              <option value="event">Event</option>
+              <option value="general">General</option>
+            </select>
+          </p>
+
+          <p>
+            <label for="date">Date</label><br>
+            <input id="date" name="date" type="date" required>
+          </p>
+
+          <p>
+            <label for="message">Message</label><br>
+            <textarea id="message" name="message" rows="5" required></textarea>
+          </p>
+
+          <p>
+            <label for="email">Your email</label><br>
+            <input id="email" name="email" type="email" required>
+          </p>
+
+          <button type="submit">Post notice</button>
+        </form>
+      </section>
+    </main>
+
+    <footer>
+      <p>College of Computer Science, DMMMSU-SLUC</p>
+    </footer>
   </body>
 </html>
