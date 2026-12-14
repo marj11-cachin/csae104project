@@ -8,7 +8,29 @@ const getUsers = () => { try { return JSON.parse(localStorage.getItem(USERS_KEY)
 const saveUsers = (u) => localStorage.setItem(USERS_KEY, JSON.stringify(u));
 const getSession = () => { try { return JSON.parse(localStorage.getItem(SESSION_KEY)); } catch { return null; } };
 
+/* ---------- Password hashing ----------
+   Passwords are never saved as plain text. Each account gets a random salt and
+   the password is hashed with PBKDF2 (SHA-256) before it is stored.
+   NOTE: everything here lives in this browser only (localStorage). That is fine
+   for a school project / demo, but a real website must check accounts on a server. */
+const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const unb64 = (str) => Uint8Array.from(atob(str), (c) => c.charCodeAt(0));
+
+async function hashPassword(password, salt) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', salt, iterations: 150000, hash: 'SHA-256' }, key, 256);
+  return b64(bits);
+}
+function startSession(user) {
+  localStorage.setItem(SESSION_KEY, JSON.stringify({ name: user.name, email: user.email }));
+  renderAuthBar();
+  show('board');
+}
+
 function show(id) {
+  if (id !== 'login') $('logMsg').textContent = '';
+  if (id !== 'register') $('regMsg').textContent = '';
   screens.forEach((s) => $(s).classList.toggle('hidden', s !== id));
   window.scrollTo(0, 0);
 }
@@ -62,42 +84,69 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('a[href="#"]')) e.preventDefault();
 });
 
-/* ---------- Register ---------- */
-$('regForm').addEventListener('submit', (e) => {
+/* ---------- Register (saves the account, then logs the user in) ---------- */
+$('regForm').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const f = new FormData(e.target);
+  const form = e.target;
+  const f = new FormData(form);
   const name = f.get('name').trim();
   const email = f.get('email').trim().toLowerCase();
   const password = f.get('password');
   const msg = $('regMsg');
 
+  if (!name) { msg.textContent = 'Please enter your name.'; return; }
   if (password.length < 8) { msg.textContent = 'Password too short (8+ characters).'; return; }
   if (password !== f.get('confirm')) { msg.textContent = 'Passwords do not match.'; return; }
   const users = getUsers();
-  if (users.some((u) => u.email === email)) { msg.textContent = 'That email is already registered.'; return; }
+  if (users.some((u) => u.email === email)) { msg.textContent = 'That email is already registered. Try logging in.'; return; }
 
-  users.push({ name, email, password });
-  saveUsers(users);
-  e.target.reset();
-  msg.textContent = '';
-  $('logMsg').textContent = 'Account created. Please log in.';
-  show('login');
+  try {
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const hash = await hashPassword(password, salt);
+    const user = { name, email, salt: b64(salt), hash };
+    users.push(user);
+    saveUsers(users);
+    form.reset();
+    msg.textContent = '';
+    startSession(user);               // account saved -> already logged in
+  } catch {
+    msg.textContent = 'Could not save the account in this browser.';
+  }
 });
 
-/* ---------- Login ---------- */
-$('logForm').addEventListener('submit', (e) => {
+/* ---------- Login (checks the saved accounts) ---------- */
+$('logForm').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const f = new FormData(e.target);
+  const form = e.target;
+  const f = new FormData(form);
   const email = f.get('email').trim().toLowerCase();
-  const user = getUsers().find((u) => u.email === email && u.password === f.get('password'));
+  const password = f.get('password');
+  const users = getUsers();
+  const user = users.find((u) => u.email === email);
+  let ok = false;
 
-  if (!user) { $('logMsg').textContent = 'Wrong email or password.'; return; }
+  try {
+    if (user && user.hash) {
+      ok = (await hashPassword(password, unb64(user.salt))) === user.hash;
+    } else if (user && user.password === password) {
+      // account made with the older version (plain text): upgrade it to a hash now
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      user.salt = b64(salt);
+      user.hash = await hashPassword(password, salt);
+      delete user.password;
+      saveUsers(users);
+      ok = true;
+    }
+  } catch {
+    $('logMsg').textContent = 'Could not check the account in this browser.';
+    return;
+  }
 
-  localStorage.setItem(SESSION_KEY, JSON.stringify({ name: user.name, email: user.email }));
-  e.target.reset();
+  if (!ok) { $('logMsg').textContent = 'Wrong email or password.'; return; }
+
+  form.reset();
   $('logMsg').textContent = '';
-  renderAuthBar();
-  show('board');
+  startSession(user);
 });
 
 /* ---------- Logout ---------- */

@@ -23,7 +23,7 @@
   </section>
 
   <!-- COMMUNITY BOARD -->
-  <section id="board" class="hidden">
+  <section id="board" class="hidden" data-view="home">
     <header class="board-header">
       <div class="brand">
         <img src="logo.jpeg" alt="logo" width="44" height="44">
@@ -31,10 +31,11 @@
       </div>
       <nav>
         <ul>
-          <li><a href="#">Home</a></li>
-          <li><a href="#notices">Notices</a></li>
-          <li><a href="#deadlines">Deadlines</a></li>
-          <li><a href="#post">Post a notice</a></li>
+          <li><a href="#" data-view="home" aria-current="page">Home</a></li>
+          <li><a href="#notices" data-view="notices">Notices</a></li>
+          <li><a href="#deadlines" data-view="deadlines">Deadlines</a></li>
+          <li><a href="#post" data-view="post">Post a notice</a></li>
+          <li><a href="#contact" data-view="contact">Contact</a></li>
         </ul>
       </nav>
       <div class="auth">
@@ -50,6 +51,7 @@
           </div>
         </div>
         <div id="userArea" class="auth-group hidden">
+          <span id="userAvatar" class="avatar" aria-hidden="true"></span>
           <span id="welcomeText" class="chip"></span>
           <button id="logout" type="button" class="btn-ghost">Log out</button>
         </div>
@@ -112,6 +114,44 @@
           <p id="postMsg" class="message" aria-live="polite"></p>
         </form>
       </section>
+
+      <section id="contact" class="contact">
+        <h2 class="section-title">Contact</h2>
+
+        <h3 class="sub-title">Teachers</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <caption>Teachers, subjects and number of learners per grade</caption>
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Office</th>
+                <th scope="col">Subjects</th>
+                <th scope="col">Grade</th>
+                <th scope="col" class="num">Students</th>
+                <th scope="col" class="num">Girls</th>
+                <th scope="col" class="num">Boys</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Levie N. Olarte</th><td>Teacher</td><td>Language, Reading and Literacy, Makabansa, GMRC, Math</td><td>Grade 1</td><td class="num">16</td><td class="num">12</td><td class="num">4</td></tr>
+              <tr><th scope="row">Felicidad G. Dulay</th><td>Teacher</td><td>English, Filipino, Mathematics, Makabansa, GMRC</td><td>Grade 2</td><td class="num">17</td><td class="num">6</td><td class="num">11</td></tr>
+              <tr><th scope="row">Michelle M. Relizan,<br>Esmeralda P. Sabangan</th><td>Teacher</td><td>English, GMRC, Aral Pan, Filipino, MAPEH 4 &amp; 5</td><td>Grade 3</td><td class="num">28</td><td class="num">15</td><td class="num">13</td></tr>
+              <tr><th scope="row">Jay Mark B. Rivera,<br>Esmeralda P. Sabangan</th><td>Teacher</td><td>English, Filipino, Mathematics, Science, Makabansa, GMRC</td><td>Grade 4</td><td class="num">12</td><td class="num">5</td><td class="num">7</td></tr>
+              <tr><th scope="row">Teresa N. Delos Santos,<br>Esmeralda P. Sabangan</th><td>Teacher</td><td>Math 4 &amp; 5, TLE 6, GMRC, English, Filipino</td><td>Grade 5</td><td class="num">22</td><td class="num">9</td><td class="num">13</td></tr>
+              <tr><th scope="row">Janet R. Mamungay</th><td>Teacher</td><td>GMRC, English, Filipino, Math, Aral Pan 5 &amp; 6</td><td>Grade 6</td><td class="num">18</td><td class="num">10</td><td class="num">8</td></tr>
+              <tr><th scope="row">Jonalene L. Paragas</th><td>Teacher</td><td>Language, Literacy, Physical and Natural Environment, Numeracy</td><td>Kinder</td><td class="num">10</td><td class="num">5</td><td class="num">5</td></tr>
+            </tbody>
+            <tfoot>
+              <tr><th scope="row" colspan="4">Total learners</th><td class="num">123</td><td class="num">62</td><td class="num">61</td></tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <h3 class="sub-title" id="events">School events</h3>
+        <p class="hint">Events with a date send a reminder: a notice is posted to Latest notices and a pop-up appears 3 days before and on the day itself.</p>
+        <ul id="eventList" class="event-list"></ul>
+      </section>
     </main>
 
     <aside>
@@ -139,6 +179,7 @@
     <footer>
       <p>&copy; 2026 Community Board &middot; Casilagan Elementary School</p>
     </footer>
+    <div id="toasts" class="toasts" aria-live="polite"></div>
   </section>
 
   <!-- REGISTER -->
@@ -146,6 +187,14 @@
     <form id="regForm" class="card">
       <header class="logo-wrap"><img src="logo.jpeg" alt="logo" width="200" height="200"></header>
       <h2>Create account</h2>
+      <div class="photo-field">
+        <span id="photoPreview" class="avatar avatar-lg" aria-hidden="true"></span>
+        <div class="photo-actions">
+          <label class="photo-btn" for="photo" id="photoLabel">Add photo (optional)</label>
+          <input id="photo" type="file" accept="image/*">
+          <button type="button" id="photoRemove" class="btn-ghost hidden">Remove</button>
+        </div>
+      </div>
       <input name="name" placeholder="Name" required>
       <input name="email" type="email" placeholder="Email" required>
       <input name="password" type="password" placeholder="Password (8+ characters)" required>
