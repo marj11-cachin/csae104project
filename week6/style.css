@@ -229,7 +229,6 @@ aside li a:hover { background: var(--tint); color: var(--blue); text-decoration:
 #board[data-view="post"] > aside,
 #board[data-view="contact"] > aside { display: none; }
 #board[data-view="deadlines"] > main { display: none; }
-#board[data-view="deadlines"] > aside > section:first-child { display: none; }   /* hides Quick links */
 #board:not([data-view="home"]) main > section { margin-top: 0; }
 #board:not([data-view="home"]) {
   grid-template-columns: minmax(0, 1fr);
@@ -341,4 +340,40 @@ aside li a:hover { background: var(--tint); color: var(--blue); text-decoration:
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: .01ms !important; transition: none !important; }
   .loader::after { width: 100%; }
+}
+
+/* Edit / Remove buttons on notices */
+.notice-actions { display: flex; gap: 8px; margin-top: 14px; }
+.notice-actions button { padding: 4px 12px; font-size: .85rem; }
+.btn-danger { color: #c62828; }
+[data-theme="dark"] .btn-danger { color: #ff8a80; }
+
+/* Edit / Remove on Upcoming deadlines */
+.deadlines td { vertical-align: top; }
+.row-actions { display: flex; gap: 6px; margin-top: 8px; }
+.row-actions button { padding: 3px 10px; font-size: .8rem; }
+.deadline-edit label { display: block; margin: 8px 0 3px; font-size: .9rem; font-weight: 600; color: var(--heading); }
+.deadline-edit label:first-child { margin-top: 0; }
+.deadline-edit .field { padding: 8px 10px; font-size: .95rem; }
+.deadline-edit .row-actions { margin-top: 12px; }
+.deadline-edit .row-actions button { padding: 6px 14px; font-size: .9rem; }
+.deadlines .empty { text-align: center; color: var(--muted); }
+
+/* Add a deadline */
+.add-deadline { margin-top: 14px; }
+.deadline-new { margin-top: 14px; padding: 14px; background: var(--tint); border: 1px solid var(--line); border-radius: var(--radius); }
+
+/* Bigger Upcoming deadlines */
+.deadlines h2 { font-size: 1.4rem; }
+.deadlines table { font-size: 1.05rem; }
+.deadlines caption { font-size: .95rem; }
+.deadlines th, .deadlines td { padding: 12px 14px; }
+.deadlines td:last-child { white-space: nowrap; }
+.deadlines .row-actions button { padding: 4px 12px; font-size: .88rem; }
+.deadlines .add-deadline { padding: 9px 16px; font-size: 1rem; }
+.deadlines .deadline-edit label { font-size: 1rem; }
+.deadlines .deadline-edit .field { padding: 10px 12px; font-size: 1rem; }
+@media (min-width: 901px) {
+  #board { grid-template-columns: minmax(0, 1fr) 390px; }
+  #board[data-view="deadlines"] > aside { width: min(840px, calc(100% - 80px)); }
 }

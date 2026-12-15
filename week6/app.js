@@ -79,6 +79,7 @@ function startSession(user) {
   localStorage.setItem(SESSION_KEY, JSON.stringify({ name: user.name, email: user.email }));
   $('postMsg').textContent = '';
   renderAuthBar();
+  renderNotices();
   show('board');
 }
 
@@ -229,7 +230,9 @@ $('logForm').addEventListener('submit', async (e) => {
 /* ---------- Logout ---------- */
 $('logout').onclick = () => {
   localStorage.removeItem(SESSION_KEY);
+  stopNoticeEdit();
   renderAuthBar();
+  renderNotices();
   show('board');
 };
 
@@ -267,12 +270,15 @@ const ICONS = {
   General: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>'
 };
 
+const newId = () => 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 function loadNotices() {
+  let list = [...defaultNotices];
   try {
     const saved = JSON.parse(localStorage.getItem(NOTICES_KEY));
-    if (Array.isArray(saved)) return saved;
+    if (Array.isArray(saved)) list = saved;
   } catch { /* use defaults */ }
-  return [...defaultNotices];
+  list.forEach((n) => { if (!n.id) n.id = newId(); });   // every notice gets an id so it can be edited / removed
+  return list;
 }
 const saveNotices = () => localStorage.setItem(NOTICES_KEY, JSON.stringify(notices));
 let notices = loadNotices();
@@ -292,6 +298,7 @@ function renderNotices() {
   const visible = notices.filter((n) =>
     n.title.toLowerCase().includes(q) && (cat === 'all' || n.category === cat));
 
+  notices.forEach((n) => { if (!n.id) n.id = newId(); });
   grid.innerHTML = '';
   visible.forEach((n) => {
     const card = document.createElement('article');
@@ -323,6 +330,22 @@ function renderNotices() {
     p.textContent = n.message;
 
     card.append(icon, h3, meta, p);
+    {                                   // every notice gets Edit and Remove buttons
+      const actions = document.createElement('div');
+      actions.className = 'notice-actions';
+      const edit = document.createElement('button');
+      edit.type = 'button'; edit.className = 'btn-ghost';
+      edit.textContent = 'Edit';
+      edit.setAttribute('aria-label', `Edit notice: ${n.title}`);
+      edit.onclick = () => startNoticeEdit(n.id);
+      const del = document.createElement('button');
+      del.type = 'button'; del.className = 'btn-ghost btn-danger';
+      del.textContent = 'Remove';
+      del.setAttribute('aria-label', `Remove notice: ${n.title}`);
+      del.onclick = () => removeNotice(n.id);
+      actions.append(edit, del);
+      card.appendChild(actions);
+    }
     grid.appendChild(card);
   });
 
@@ -333,6 +356,43 @@ function renderNotices() {
 searchInput.addEventListener('input', renderNotices);
 categorySelect.addEventListener('change', renderNotices);
 
+/* ---------- Edit and remove notices ---------- */
+let editingNoticeId = null;
+
+function stopNoticeEdit() {
+  editingNoticeId = null;
+  $('noticeForm').reset();
+  $('postTitle').textContent = 'Post a notice';
+  $('noticeSave').textContent = 'Post notice';
+  $('noticeCancel').classList.add('hidden');
+  $('postMsg').textContent = '';
+}
+// Edit: the notice is loaded into the form on the "Post a notice" page
+function startNoticeEdit(id) {
+  const n = notices.find((x) => x.id === id);
+  if (!n) return;
+  editingNoticeId = id;
+  $('title').value = n.title;
+  $('category').value = n.category;
+  $('date').value = n.date;
+  $('message').value = n.message;
+  $('postTitle').textContent = 'Edit notice';
+  $('noticeSave').textContent = 'Save changes';
+  $('noticeCancel').classList.remove('hidden');
+  $('postMsg').textContent = '';
+  setView('post');
+  $('title').focus({ preventScroll: true });
+}
+function removeNotice(id) {
+  const n = notices.find((x) => x.id === id);
+  if (!n || !confirm(`Remove this notice?\n\n"${n.title}"`)) return;
+  notices = notices.filter((x) => x.id !== id);
+  if (editingNoticeId === id) stopNoticeEdit();
+  saveNotices();
+  renderNotices();
+}
+$('noticeCancel').onclick = () => { stopNoticeEdit(); setView('notices'); };
+
 /* ---------- Post a notice (anyone can post, logged in or not) ---------- */
 $('noticeForm').addEventListener('submit', (e) => {
   e.preventDefault();
@@ -342,11 +402,17 @@ $('noticeForm').addEventListener('submit', (e) => {
   const message = $('message').value.trim();
   if (!title || !message) return;
 
-  // newest notice goes to the top of Latest notices
-  notices.unshift({ title, category: $('category').value, date: $('date').value, message });
+  const data = { title, category: $('category').value, date: $('date').value, message };
+  if (editingNoticeId) {
+    const n = notices.find((x) => x.id === editingNoticeId);
+    if (n) Object.assign(n, data);                 // keeps its place in the list
+  } else {
+    // newest notice goes to the top of Latest notices
+    notices.unshift({ id: newId(), ...data });
+  }
   saveNotices();
 
-  e.target.reset();
+  stopNoticeEdit();
   msg.textContent = '';
   searchInput.value = '';
   categorySelect.value = 'all';
@@ -603,3 +669,143 @@ function checkReminders() {
 renderNotices();
 checkReminders();
 setInterval(checkReminders, 60000);          // also catches the date changing while the page stays open
+
+/* ---------- Upcoming deadlines: edit and remove ----------
+   The rows come from defaultDeadlines() the first time; after that they are saved
+   in this browser (localStorage), so edits and removals are kept. */
+const DEADLINES_KEY = 'campusDeadlines';
+function defaultDeadlines() {
+  const t = startOfToday();
+  return [
+    { id: 'd1', activity: 'Enrolment ends',                   date: nextDayOf(1, 20, t) },
+    { id: 'd2', activity: 'Programming contest registration', date: nextDayOf(1, 25, t) },
+    { id: 'd3', activity: 'Midterm clearance submission',     date: nextDayOf(1, 30, t) }
+  ];
+}
+function loadDeadlines() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(DEADLINES_KEY));
+    if (Array.isArray(saved)) return saved;
+  } catch { /* use defaults */ }
+  return defaultDeadlines();
+}
+let deadlines = loadDeadlines();
+const saveDeadlines = () => localStorage.setItem(DEADLINES_KEY, JSON.stringify(deadlines));
+let editingDeadlineId = null;
+const shortDate = (iso) => fromISO(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
+
+function renderDeadlines() {
+  const body = $('deadlineBody');
+  body.innerHTML = '';
+  const sorted = [...deadlines].sort((a, b) => a.date.localeCompare(b.date));
+
+  if (!sorted.length) {
+    const tr = document.createElement('tr');
+    const td = document.createElement('td');
+    td.colSpan = 2; td.className = 'empty';
+    td.textContent = 'No upcoming deadlines.';
+    tr.appendChild(td);
+    body.appendChild(tr);
+    return;
+  }
+
+  sorted.forEach((d) => {
+    const tr = document.createElement('tr');
+
+    if (d.id === editingDeadlineId) {            // the row turns into a small edit form
+      const td = document.createElement('td');
+      td.colSpan = 2;
+      const form = document.createElement('form');
+      form.className = 'deadline-edit';
+
+      const l1 = document.createElement('label'); l1.htmlFor = 'dlActivity'; l1.textContent = 'Activity';
+      const activity = document.createElement('input');
+      activity.className = 'field'; activity.type = 'text'; activity.id = 'dlActivity';
+      activity.required = true; activity.value = d.activity;
+      const l2 = document.createElement('label'); l2.htmlFor = 'dlDate'; l2.textContent = 'Date';
+      const date = document.createElement('input');
+      date.className = 'field'; date.type = 'date'; date.id = 'dlDate';
+      date.required = true; date.value = d.date;
+
+      const actions = document.createElement('div');
+      actions.className = 'row-actions';
+      const save = document.createElement('button');
+      save.type = 'submit'; save.textContent = 'Save';
+      const cancel = document.createElement('button');
+      cancel.type = 'button'; cancel.className = 'btn-ghost'; cancel.textContent = 'Cancel';
+      cancel.onclick = () => { editingDeadlineId = null; renderDeadlines(); };
+      actions.append(save, cancel);
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = activity.value.trim();
+        if (!text || !date.value) return;
+        d.activity = text;
+        d.date = date.value;
+        editingDeadlineId = null;
+        saveDeadlines();
+        renderDeadlines();
+      });
+      form.append(l1, activity, l2, date, actions);
+      td.appendChild(form);
+      tr.appendChild(td);
+      body.appendChild(tr);
+      return;
+    }
+
+    const tdName = document.createElement('td');
+    const name = document.createElement('div');
+    name.textContent = d.activity;
+    const actions = document.createElement('div');
+    actions.className = 'row-actions';
+    const edit = document.createElement('button');
+    edit.type = 'button'; edit.className = 'btn-ghost'; edit.textContent = 'Edit';
+    edit.setAttribute('aria-label', `Edit deadline: ${d.activity}`);
+    edit.onclick = () => { editingDeadlineId = d.id; renderDeadlines(); $('dlActivity').focus(); };
+    const del = document.createElement('button');
+    del.type = 'button'; del.className = 'btn-ghost btn-danger'; del.textContent = 'Remove';
+    del.setAttribute('aria-label', `Remove deadline: ${d.activity}`);
+    del.onclick = () => {
+      if (!confirm(`Remove this deadline?\n\n"${d.activity}"`)) return;
+      deadlines = deadlines.filter((x) => x.id !== d.id);
+      if (editingDeadlineId === d.id) editingDeadlineId = null;
+      saveDeadlines();
+      renderDeadlines();
+    };
+    actions.append(edit, del);
+    tdName.append(name, actions);
+
+    const tdDate = document.createElement('td');
+    tdDate.textContent = shortDate(d.date);
+    tdDate.title = fromISO(d.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+    tr.append(tdName, tdDate);
+    body.appendChild(tr);
+  });
+}
+renderDeadlines();
+
+/* ---------- Add a deadline ---------- */
+function closeDeadlineForm() {
+  $('deadlineForm').classList.add('hidden');
+  $('addDeadlineBtn').classList.remove('hidden');
+  $('deadlineForm').reset();
+}
+$('addDeadlineBtn').onclick = () => {
+  editingDeadlineId = null;
+  renderDeadlines();                           // close any row that is being edited
+  $('addDeadlineBtn').classList.add('hidden');
+  $('deadlineForm').classList.remove('hidden');
+  $('dlNewActivity').focus();
+};
+$('dlNewCancel').onclick = closeDeadlineForm;
+$('deadlineForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const activity = $('dlNewActivity').value.trim();
+  const date = $('dlNewDate').value;
+  if (!activity || !date) return;
+  deadlines.push({ id: newId(), activity, date });
+  saveDeadlines();
+  closeDeadlineForm();
+  renderDeadlines();                           // new deadline appears in date order
+});

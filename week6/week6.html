@@ -92,7 +92,7 @@
       </section>
 
       <section id="post" class="post">
-        <h2 class="section-title">Post a notice</h2>
+        <h2 class="section-title" id="postTitle">Post a notice</h2>
         <form id="noticeForm" class="post-form">
           <label for="title">Title</label>
           <input class="field" type="text" id="title" required>
@@ -110,7 +110,10 @@
           <label for="message">Message</label>
           <textarea class="field" id="message" rows="5" required></textarea>
 
-          <button type="submit">Post notice</button>
+          <div class="form-actions">
+            <button type="submit" id="noticeSave">Post notice</button>
+            <button type="button" id="noticeCancel" class="btn-ghost hidden">Cancel</button>
+          </div>
           <p id="postMsg" class="message" aria-live="polite"></p>
         </form>
       </section>
@@ -173,24 +176,29 @@
     </main>
 
     <aside>
-      <section>
-        <h2>Quick links</h2>
-        <ul>
-          <li><a href="#"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Schedule</a></li>
-          <li><a href="#"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><circle cx="12" cy="8" r="2"/><path d="M15 13a3 3 0 1 0-6 0"/></svg>Directory</a></li>
-        </ul>
-      </section>
       <section id="deadlines" class="deadlines">
         <h2>Upcoming deadlines</h2>
         <table>
           <caption>Deadlines this month</caption>
           <thead><tr><th>Activity</th><th>Date</th></tr></thead>
-          <tbody>
+          <tbody id="deadlineBody">
             <tr><td>Enrolment ends</td><td>20 January</td></tr>
             <tr><td>Programming contest registration</td><td>25 January</td></tr>
             <tr><td>Midterm clearance submission</td><td>30 January</td></tr>
           </tbody>
         </table>
+
+        <button type="button" id="addDeadlineBtn" class="btn-ghost add-deadline">+ Add deadline</button>
+        <form id="deadlineForm" class="deadline-edit deadline-new hidden">
+          <label for="dlNewActivity">Activity</label>
+          <input class="field" type="text" id="dlNewActivity" required>
+          <label for="dlNewDate">Date</label>
+          <input class="field" type="date" id="dlNewDate" required>
+          <div class="row-actions">
+            <button type="submit">Add</button>
+            <button type="button" id="dlNewCancel" class="btn-ghost">Cancel</button>
+          </div>
+        </form>
       </section>
     </aside>
 
